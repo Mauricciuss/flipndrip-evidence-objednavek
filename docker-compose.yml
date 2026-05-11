@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: FlipnDrip Evidence Objednavek
+      ENVIRONMENT: development
+      DATABASE_URL: sqlite+pysqlite:////data/flipndrip.sqlite3
+    volumes:
+      - flipndrip-data:/data
+
+volumes:
+  flipndrip-data:
