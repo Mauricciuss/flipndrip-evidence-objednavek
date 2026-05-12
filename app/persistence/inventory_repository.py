@@ -9,7 +9,7 @@ from app.business.inventory import StockItem, StockItemDraft
 from app.persistence.models import ProductModel, RestockModel
 
 
-class SqlAlchemyInventoryRepository(InventoryRepositoryInterface):
+class InventoryRepository(InventoryRepositoryInterface):
     def __init__(self, session: Session) -> None:
         self._session = session
 

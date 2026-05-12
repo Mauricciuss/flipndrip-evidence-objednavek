@@ -29,7 +29,7 @@ Aplikace potom bezi na:
 http://localhost:8000
 ```
 
-Aktualne existuje jeden endpoint:
+Test endpoint:
 
 ```text
 GET /
@@ -44,7 +44,7 @@ GET /orders
 ```
 
 Ten vraci seznam objednavek ulozenych v SQLite databazi naplnene daty z databazoveho
-skriptu `db_swi_data.sql`.
+skriptu `database/seed.sql`.
 
 Zakladni endpoint pro zbozi na sklade:
 
@@ -65,6 +65,8 @@ http://localhost:8000/docs
 
 Vychozi promenne prostredi jsou popsane v `.env.example`.
 Docker Compose pouziva SQLite databazi ulozenou v Docker volume `flipndrip-data`.
+Lokalne je runtime databaze v adresari `data/`, ktery neni verzovany v gitu. V gitu
+zustavaji pouze databazove skripty ve slozce `database/`.
 
 ## Vrstvy
 

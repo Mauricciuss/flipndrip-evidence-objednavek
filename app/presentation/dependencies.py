@@ -10,12 +10,12 @@ from app.business.interfaces import (
 from app.business.inventory_service import InventoryService
 from app.business.order_service import OrderService
 from app.persistence.database import get_session
-from app.persistence.inventory_repository import SqlAlchemyInventoryRepository
-from app.persistence.order_repository import SqlAlchemyOrderRepository
+from app.persistence.inventory_repository import InventoryRepository
+from app.persistence.order_repository import OrderRepository
 
 
 def get_order_repository(session: Session = Depends(get_session)) -> OrderRepositoryInterface:
-    return SqlAlchemyOrderRepository(session)
+    return OrderRepository(session)
 
 
 def get_order_service(
@@ -27,7 +27,7 @@ def get_order_service(
 def get_inventory_repository(
     session: Session = Depends(get_session),
 ) -> InventoryRepositoryInterface:
-    return SqlAlchemyInventoryRepository(session)
+    return InventoryRepository(session)
 
 
 def get_inventory_service(

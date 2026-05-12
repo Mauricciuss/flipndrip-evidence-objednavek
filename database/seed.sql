@@ -41,6 +41,13 @@ INSERT INTO "Produkt" VALUES
 (4, 'Plátěná taška "Eco-Dev"', 3, 2, 'Univerzální', 250),
 (5, 'Tričko "I Love SQL"', 1, 2, 'S', 450);
 
+INSERT INTO "Naskladneni" (id_Naskladneni, sklad, produkt, datumNaskladneni, mnozstvi, nakupniCena) VALUES
+(1, 1, 1, '2026-05-07', 40, 280),
+(2, 1, 2, '2026-05-07', 35, 280),
+(3, 1, 3, '2026-05-07', 20, 760),
+(4, 1, 4, '2026-05-08', 60, 110),
+(5, 1, 5, '2026-05-08', 30, 250);
+
 INSERT INTO "Zakaznik" VALUES 
 (1, 'Martin', 'Beneš', 'martin.benes@email.cz', '+420 777 111 222', 4),
 (2, 'Jana', 'Veselá', 'jana.vesela@seznam.cz', '+420 606 333 444', 5),

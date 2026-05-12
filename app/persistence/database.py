@@ -23,11 +23,19 @@ def _connect_args(database_url: str) -> dict[str, bool]:
 
 
 def _ensure_database_directory(database_url: str) -> None:
-    url = make_url(database_url)
-    if url.get_backend_name() != "sqlite" or not url.database or url.database == ":memory:":
+    database_path = _sqlite_database_path(database_url)
+    if database_path is None:
         return
 
-    Path(url.database).parent.mkdir(parents=True, exist_ok=True)
+    database_path.parent.mkdir(parents=True, exist_ok=True)
+
+
+def _sqlite_database_path(database_url: str) -> Path | None:
+    url = make_url(database_url)
+    if url.get_backend_name() != "sqlite" or not url.database or url.database == ":memory:":
+        return None
+
+    return Path(url.database)
 
 
 engine = create_engine(
@@ -50,30 +58,22 @@ def _execute_sqlite_script(script_path: Path) -> None:
         connection.close()
 
 
-def _sqlite_table_has_rows(table_name: str) -> bool:
-    connection = engine.raw_connection()
-    try:
-        cursor = connection.cursor()
-        cursor.execute(f'SELECT 1 FROM "{table_name}" LIMIT 1')
-        return cursor.fetchone() is not None
-    finally:
-        connection.close()
-
-
 def _initialize_sqlite_database() -> None:
-    url = make_url(settings.database_url)
-    if url.get_backend_name() != "sqlite":
-        return
-
     project_root = Path(__file__).resolve().parents[2]
-    _execute_sqlite_script(project_root / "db_swi.sql")
-    if not _sqlite_table_has_rows("Objednavka"):
-        _execute_sqlite_script(project_root / "db_swi_data.sql")
+    database_dir = project_root / "database"
+    _execute_sqlite_script(database_dir / "schema.sql")
+    _execute_sqlite_script(database_dir / "seed.sql")
 
 
 def create_database() -> None:
     _ensure_database_directory(settings.database_url)
-    _initialize_sqlite_database()
+
+    database_path = _sqlite_database_path(settings.database_url)
+    if database_path is not None:
+        if not database_path.exists():
+            _initialize_sqlite_database()
+        return
+
     import app.persistence.models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)

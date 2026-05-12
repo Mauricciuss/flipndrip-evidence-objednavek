@@ -10,7 +10,7 @@ from app.business.order import Order, OrderDraft, OrderStatus
 from app.persistence.models import OrderModel
 
 
-class SqlAlchemyOrderRepository(OrderRepositoryInterface):
+class OrderRepository(OrderRepositoryInterface):
     def __init__(self, session: Session) -> None:
         self._session = session
 
@@ -85,10 +85,10 @@ class SqlAlchemyOrderRepository(OrderRepositoryInterface):
     def _to_business(order_model: OrderModel) -> Order:
         return Order(
             id=order_model.id,
-            status=SqlAlchemyOrderRepository._order_status(order_model),
+            status=OrderRepository._order_status(order_model),
             total_price=Decimal(order_model.total_price or 0),
-            delivery_address=SqlAlchemyOrderRepository._format_address(order_model),
-            created_at=SqlAlchemyOrderRepository._parse_created_at(
+            delivery_address=OrderRepository._format_address(order_model),
+            created_at=OrderRepository._parse_created_at(
                 order_model.created_at,
             ),
         )
