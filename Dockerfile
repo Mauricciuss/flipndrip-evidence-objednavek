@@ -10,6 +10,7 @@ COPY requirements.txt .
 RUN pip install --upgrade pip \
     && pip install -r requirements.txt
 
+COPY db_swi.sql db_swi_data.sql ./
 COPY app ./app
 
 EXPOSE 8000

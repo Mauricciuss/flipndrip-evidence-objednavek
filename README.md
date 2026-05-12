@@ -43,8 +43,17 @@ Zakladni endpoint pro objednavky:
 GET /orders
 ```
 
-Ten vraci seznam objednavek ulozenych v SQLite databazi. Pri startu aplikace se vytvori tabulka
-`orders`, ale zadna ukazkova data se zatim nevkladaji.
+Ten vraci seznam objednavek ulozenych v SQLite databazi naplnene daty z databazoveho
+skriptu `db_swi_data.sql`.
+
+Zakladni endpoint pro zbozi na sklade:
+
+```text
+GET /stock
+```
+
+Ten vraci produkty ze skladove databaze vcetne kategorie, vyrobce, velikosti, ceny a
+aktualne secteneho naskladneneho mnozstvi.
 
 Soucasne je dostupny Swagger na 
 

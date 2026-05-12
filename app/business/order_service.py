@@ -8,3 +8,6 @@ class OrderService(OrderServiceInterface):
 
     def list_orders(self) -> list[Order]:
         return list(self._repository.list_orders())
+
+    def get_order(self, order_id: int) -> Order | None:
+        return self._repository.get_order(order_id)
