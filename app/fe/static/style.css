@@ -1,0 +1,117 @@
+:root {
+    --bg-page: #ebebeb;
+    --card-bg: #ffffff;
+    --text-main: #1a1a1a;
+    --accent-yellow: #ffeb3b;
+    --blue-btn: #2b87ff;
+    --green-btn: #00b33c;
+    --border-radius-lg: 15px;
+    --border-radius-sm: 8px;
+}
+
+body {
+    font-family: Verdana, Geneva, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    margin: 0;
+    padding: 0;
+}
+
+/* Navigace */
+nav {
+    background-color: #ebebeb;
+    padding: 1.5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 1.5rem;
+    font-weight: normal;
+}
+
+nav a {
+    text-decoration: none;
+    color: #444;
+    font-weight: bold;
+    margin-left: 20px;
+    font-size: 0.9rem;
+}
+
+/* Hlavní karta (Container) */
+.container {
+    max-width: 1100px;
+    margin: 20px auto 40px auto;
+    background: var(--card-bg);
+    border: 1px solid #cccccc;
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.p-4 { padding: 2rem; }
+
+/* Tabulky */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead th {
+    background-color: #f2f2f2;
+    color: #666;
+    text-align: left;
+    padding: 15px 25px;
+    font-size: 0.85rem;
+    font-weight: normal;
+    border-bottom: 1px solid #dddddd;
+}
+
+td {
+    padding: 20px 25px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+/* Tlačítka */
+button, .btn {
+    padding: 10px 25px;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    color: white;
+    cursor: pointer;
+    font-family: Verdana, sans-serif;
+    transition: opacity 0.2s;
+}
+
+.btn-blue { background-color: var(--blue-btn); }
+.btn-green { background-color: var(--green-btn); }
+.btn-yellow { background-color: var(--accent-yellow); color: black; font-weight: bold; }
+
+/* Grid pro Dashboard */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius-lg);
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.disabled { opacity: 0.5; cursor: not-allowed; background: #f9f9f9; }
