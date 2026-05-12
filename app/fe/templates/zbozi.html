@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/static/style.css?v=1">
+    <title>Sklad</title>
+</head>
+<body>
+    <nav>
+        <div class="brand-box">Přehled skladu</div>
+        <a href="/dashboard">← Zpět</a>
+    </nav>
+    <div class="container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Produkt</th>
+                    <th>Velikost</th>
+                    <th>Cena</th>
+                    <th style="text-align: right;">
+                        <button class="btn-yellow" style="font-size: 0.7rem;">+ NASKLADNIT</button>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for polozka in produkty %}
+                <tr>
+                    <td>
+                        <strong>{{ polozka.nazev }}</strong><br>
+                        <small style="color: #888;">Skladem: {{ polozka.skladem }}ks</small>
+                    </td>
+                    <td>{{ polozka.velikost }}</td>
+                    <td>{{ polozka.cena }} CZK</td>
+                    <td style="text-align: right;">
+                        <button class="btn-blue">Upravit</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
