@@ -1,14 +1,22 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
-from fastapi.responses import PlainTextResponse
 
 from app.config import get_settings
+from app.persistence.database import create_database
+from app.presentation.health import router as health_router
+from app.presentation.orders import router as orders_router
 
 
 settings = get_settings()
 
-app = FastAPI(title=settings.app_name)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_database()
+    yield
 
 
-@app.get("/", response_class=PlainTextResponse)
-async def home():
-    return "FlipnDrip application is running"
+app = FastAPI(title=settings.app_name, lifespan=lifespan)
+app.include_router(health_router)
+app.include_router(orders_router)

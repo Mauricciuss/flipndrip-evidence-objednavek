@@ -37,6 +37,15 @@ GET /
 
 Ten vraci jednoduchy textovy retezec.
 
+Zakladni endpoint pro objednavky:
+
+```text
+GET /orders
+```
+
+Ten vraci seznam objednavek ulozenych v SQLite databazi. Pri startu aplikace se vytvori tabulka
+`orders`, ale zadna ukazkova data se zatim nevkladaji.
+
 Soucasne je dostupny Swagger na 
 
 ```text
@@ -47,3 +56,16 @@ http://localhost:8000/docs
 
 Vychozi promenne prostredi jsou popsane v `.env.example`.
 Docker Compose pouziva SQLite databazi ulozenou v Docker volume `flipndrip-data`.
+
+## Vrstvy
+
+Projekt je rozdeleny na tri jasne vrstvy:
+
+- `app/presentation` - HTTP vrstva ve FastAPI. Resi endpointy, dependency injection a response schemata.
+- `app/business` - logicka vrstva. Obsahuje business objekty, service tridy a rozhrani mezi vrstvami.
+- `app/persistence` - datova vrstva. Obsahuje SQLAlchemy modely, session a repository implementace.
+
+Hranice vrstev jsou oddelene rozhranimi v `app/business/interfaces.py`:
+
+- `OrderServiceInterface` pouziva presentation vrstva.
+- `OrderRepositoryInterface` implementuje persistence vrstva a pouziva business vrstva.
