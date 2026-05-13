@@ -24,11 +24,13 @@ from app.presentation.health import router as health_router
 from app.presentation.orders import router as orders_router
 from app.presentation.stock import router as stock_router
 
-
 settings = get_settings()
 BASE_DIR = Path(__file__).resolve().parent
 FE_PATH = BASE_DIR / "fe"
 
+# BASE_DIR = /app/app
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FE_PATH = os.path.join(BASE_DIR, "fe")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

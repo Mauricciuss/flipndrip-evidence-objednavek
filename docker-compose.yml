@@ -9,6 +9,7 @@ services:
       DATABASE_URL: sqlite+pysqlite:////data/flipndrip.sqlite3
     volumes:
       - flipndrip-data:/data
+      - .:/app
 
 volumes:
   flipndrip-data:
