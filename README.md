@@ -29,13 +29,17 @@ Aplikace potom bezi na:
 http://localhost:8000
 ```
 
-Test endpoint:
+Frontend z mainu bezi na:
 
 ```text
 GET /
+GET /dashboard
+GET /zbozi
+GET /objednavky
 ```
 
-Ten vraci jednoduchy textovy retezec.
+Stranky `/zbozi` a `/objednavky` jsou napojene na existujici business a persistence
+vrstvy.
 
 Zakladni endpoint pro objednavky:
 
@@ -54,6 +58,23 @@ GET /stock
 
 Ten vraci produkty ze skladove databaze vcetne kategorie, vyrobce, velikosti, ceny a
 aktualne secteneho naskladneneho mnozstvi.
+
+Kompatibilni endpointy z mainu:
+
+```text
+GET /api/objednavky
+GET /api/zbozi
+POST /api/login
+```
+
+Endpointy `/api/objednavky` a `/api/zbozi` pouzivaji stejne service vrstvy jako
+`/orders` a `/stock`. Login je zatim jen puvodni frontendova kostra.
+
+Health endpoint:
+
+```text
+GET /health
+```
 
 Soucasne je dostupny Swagger na 
 

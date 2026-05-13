@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/static/style.css?v=1">
+    <title>Objednávky</title>
+</head>
+<body>
+    <nav>
+        <div class="brand-box">Přehled objednávek</div>
+        <a href="/dashboard">← Zpět</a>
+    </nav>
+    <div class="container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Číslo objednávky</th>
+                    <th>Adresa doručení</th>
+                    <th>Platba</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in objednavky %}
+                <tr>
+                    <td>
+                        <strong>#{{ obj.id }}</strong><br>
+                        <small style="color: #888;">{{ obj.cas_prijeti }}</small>
+                    </td>
+                    <td>{{ obj.adresa }}</td>
+                    <td>{{ obj.zpusob_platby }}</td>
+                    <td style="text-align: right;">
+                        <button class="btn-blue">Detail</button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center;">Žádné nové objednávky</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

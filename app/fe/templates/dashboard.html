@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/static/style.css?v=1">
+    <title>Dashboard</title>
+</head>
+<body>
+    <nav>
+        <div class="brand-box">Flip n Drip</div>
+        <a href="/logout">Odhlásit</a>
+    </nav>
+    <div class="container p-4" style="background: transparent; border: none; box-shadow: none;">
+        <div class="grid">
+            <a href="/objednavky" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <h3>Objednávky</h3>
+                    <p>Správa doručení</p>
+                </div>
+            </a>
+            
+            <a href="/zbozi" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <h3>Zboží</h3>
+                    <p>Katalog produktů</p>
+                </div>
+            </a>
+
+            <div class="card disabled">
+                <h3>Logistika</h3>
+                <p>WIP</p>
+            </div>
+            <div class="card disabled">
+                <h3>Finance</h3>
+                <p>WIP</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
