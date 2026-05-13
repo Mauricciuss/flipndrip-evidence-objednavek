@@ -1,30 +1,62 @@
-import os
-from typing import List
+from contextlib import asynccontextmanager
+from pathlib import Path
+from urllib.parse import parse_qs
 
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import Depends, FastAPI, Request, status
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
+
+from app.business.interfaces import (
+    InventoryServiceInterface,
+    OrderServiceInterface,
+)
+from app.business.inventory import StockItem
+from app.business.order import Order as BusinessOrder
 from app.config import get_settings
+from app.persistence.database import create_database
+from app.presentation.dependencies import (
+    get_inventory_service,
+    get_order_service,
+)
+from app.presentation.health import router as health_router
+from app.presentation.orders import router as orders_router
+from app.presentation.stock import router as stock_router
 
 settings = get_settings()
-app = FastAPI(title=settings.app_name)
+BASE_DIR = Path(__file__).resolve().parent
+FE_PATH = BASE_DIR / "fe"
 
 # BASE_DIR = /app/app
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FE_PATH = os.path.join(BASE_DIR, "fe")
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_database()
+    yield
 
-app.mount("/static", StaticFiles(directory=os.path.join(FE_PATH, "static")), name="static")
-templates = Jinja2Templates(directory=os.path.join(FE_PATH, "templates"))
 
-# API rozhraní
+app = FastAPI(title=settings.app_name, lifespan=lifespan)
+app.mount(
+    "/static",
+    StaticFiles(directory=FE_PATH / "static"),
+    name="static",
+)
+templates = Jinja2Templates(directory=FE_PATH / "templates")
+
+app.include_router(health_router)
+app.include_router(orders_router)
+app.include_router(stock_router)
+
+
 class Product(BaseModel):
     nazev: str
     velikost: str
     cena: int
     skladem: int
+
 
 class Order(BaseModel):
     id: int
@@ -32,88 +64,138 @@ class Order(BaseModel):
     adresa: str
     zpusob_platby: str
 
+
 class LoginRequest(BaseModel):
     username: str
     password: str
+
 
 class LoginResponse(BaseModel):
     success: bool
     message: str
 
 
-def get_test_products() -> List[Product]:
-    return [
-        Product(nazev="FlipnDrip Hoodie Black", velikost="L", cena=1290, skladem=5),
-        Product(nazev="FlipnDrip Tee White", velikost="M", cena=590, skladem=12),
-    ]
+def _product_from_stock_item(item: StockItem) -> Product:
+    return Product(
+        nazev=item.name,
+        velikost=item.size or "",
+        cena=int(item.price),
+        skladem=item.stocked_quantity,
+    )
 
 
-def get_test_orders() -> List[Order]:
-    return [
-        Order(id=1001, cas_prijeti="12.05. 14:20", adresa="Praha 1", zpusob_platby="Dobírka"),
-        Order(id=1002, cas_prijeti="12.05. 15:10", adresa="Brno", zpusob_platby="Karta online"),
-    ]
+def _order_from_business(order: BusinessOrder) -> Order:
+    return Order(
+        id=order.id,
+        cas_prijeti=order.created_at.strftime("%d.%m. %H:%M"),
+        adresa=order.delivery_address or "",
+        zpusob_platby="Neuvedeno",
+    )
 
 
-@app.get("/api/zbozi", response_model=List[Product])
-async def api_zbozi():
-    return get_test_products()
-
-
-@app.get("/api/objednavky", response_model=List[Order])
-async def api_objednavky():
-    return get_test_orders()
-
-
-@app.post("/api/login", response_model=LoginResponse)
-async def api_login(payload: LoginRequest):
-    #pridat autentizaci
-    if payload.username == "admin" and payload.password == "password":
+def _login_response(username: str, password: str) -> LoginResponse:
+    if username == "admin" and password == "password":
         return LoginResponse(success=True, message="Přihlášení úspěšné")
     return LoginResponse(success=False, message="Neplatné přihlašovací údaje")
 
-#endpointy
+
+@app.get("/api/zbozi", response_model=list[Product])
+def api_zbozi(
+    service: InventoryServiceInterface = Depends(get_inventory_service),
+) -> list[Product]:
+    return [
+        _product_from_stock_item(item)
+        for item in service.list_stock_items()
+    ]
+
+
+@app.get("/api/objednavky", response_model=list[Order])
+def api_objednavky(
+    service: OrderServiceInterface = Depends(get_order_service),
+) -> list[Order]:
+    return [
+        _order_from_business(order)
+        for order in service.list_orders()
+    ]
+
+
+@app.post("/api/login", response_model=LoginResponse)
+async def api_login(payload: LoginRequest) -> LoginResponse:
+    return _login_response(payload.username, payload.password)
+
 
 @app.get("/", response_class=HTMLResponse)
-async def login_page(request: Request):
+async def login_page(request: Request) -> Response:
     return templates.TemplateResponse(
-        request=request, 
-        name="index.html", 
-        context={"error": None}
+        request=request,
+        name="index.html",
+        context={"error": None},
     )
+
+
+@app.post("/login", response_class=HTMLResponse)
+async def login_form(request: Request) -> Response:
+    form = parse_qs((await request.body()).decode())
+    response = _login_response(
+        form.get("username", [""])[0],
+        form.get("password", [""])[0],
+    )
+    if response.success:
+        return RedirectResponse(
+            url="/dashboard",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"error": response.message},
+        status_code=status.HTTP_401_UNAUTHORIZED,
+    )
+
 
 @app.get("/dashboard", response_class=HTMLResponse)
-async def dashboard_page(request: Request):
+async def dashboard_page(request: Request) -> Response:
     return templates.TemplateResponse(
-        request=request, 
-        name="dashboard.html"
+        request=request,
+        name="dashboard.html",
     )
+
 
 @app.get("/zbozi", response_class=HTMLResponse)
-async def zbozi_page(request: Request):
-    testovaci_produkty = [
-        {"nazev": "FlipnDrip Hoodie Black", "velikost": "L", "cena": 1290, "skladem": 5},
-        {"nazev": "FlipnDrip Tee White", "velikost": "M", "cena": 590, "skladem": 12}
-    ]
+async def zbozi_page(
+    request: Request,
+    service: InventoryServiceInterface = Depends(get_inventory_service),
+) -> Response:
     return templates.TemplateResponse(
-        request=request, 
-        name="zbozi.html", 
-        context={"produkty": testovaci_produkty}
+        request=request,
+        name="zbozi.html",
+        context={
+            "produkty": [
+                _product_from_stock_item(item)
+                for item in service.list_stock_items()
+            ],
+        },
     )
+
 
 @app.get("/objednavky", response_class=HTMLResponse)
-async def objednavky_page(request: Request):
-    testovaci_objednavky = [
-        {"id": 1001, "cas_prijeti": "12.05. 14:20", "adresa": "Praha 1", "zpusob_platby": "Dobírka"},
-        {"id": 1002, "cas_prijeti": "12.05. 15:10", "adresa": "Brno", "zpusob_platby": "Karta online"}
-    ]
+async def objednavky_page(
+    request: Request,
+    service: OrderServiceInterface = Depends(get_order_service),
+) -> Response:
     return templates.TemplateResponse(
-        request=request, 
-        name="objednavky.html", 
-        context={"objednavky": testovaci_objednavky}
+        request=request,
+        name="objednavky.html",
+        context={
+            "objednavky": [
+                _order_from_business(order)
+                for order in service.list_orders()
+            ],
+        },
     )
 
+
 @app.get("/logout")
-async def logout():
-    from fastapi.responses import RedirectResponse
+async def logout() -> RedirectResponse:
     return RedirectResponse(url="/")
