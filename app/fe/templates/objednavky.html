@@ -30,7 +30,7 @@
                     <td>{{ obj.adresa }}</td>
                     <td>{{ obj.zpusob_platby }}</td>
                     <td style="text-align: right;">
-                        <button class="btn-blue">Detail</button>
+                        <button class="btn-yellow" onclick="openDetail({{ obj.id }})">Detail</button>
                     </td>
                 </tr>
                 {% else %}
@@ -41,5 +41,65 @@
             </tbody>
         </table>
     </div>
+
+    <!-- Modal pro detail objednávky -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDetail()">&times;</span>
+            <h2>Detail objednávky</h2>
+            <div id="detailContent">
+                <p style="text-align: center; color: #888;">Načítání...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openDetail(orderId) {
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('detailContent');
+            
+            content.innerHTML = '<p style="text-align: center; color: #888;">Načítání...</p>';
+            modal.style.display = 'block';
+            
+            fetch(`/api/objednavky/${orderId}`)
+                .then(response => response.json())
+                .then(data => {
+                    content.innerHTML = `
+                        <div class="detail-group">
+                            <label>Číslo objednávky:</label>
+                            <p>#${data.id}</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>Čas přijetí:</label>
+                            <p>${data.cas_prijeti}</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>Adresa doručení:</label>
+                            <p>${data.adresa}</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>Způsob platby:</label>
+                            <p>${data.zpusob_platby}</p>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    console.error('Chyba:', error);
+                    content.innerHTML = '<p style="color: red;">Chyba při načítání detailů</p>';
+                });
+        }
+        
+        function closeDetail() {
+            const modal = document.getElementById('detailModal');
+            modal.style.display = 'none';
+        }
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
 </body>
 </html>
