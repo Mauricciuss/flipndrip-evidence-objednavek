@@ -138,6 +138,17 @@ def api_objednavky(
     ]
 
 
+@app.get("/api/objednavky/{order_id}", response_model=Order)
+def api_objednavka_detail(
+    order_id: int,
+    service: OrderServiceInterface = Depends(get_order_service),
+) -> Order:
+    order = service.get_order(order_id)
+    if order is None:
+        raise ValueError(f"Objednávka {order_id} nebyla nalezena.")
+    return _order_from_business(order)
+
+
 @app.post("/api/login", response_model=LoginResponse)
 async def api_login(payload: LoginRequest) -> LoginResponse:
     return _login_response(payload.username, payload.password)
