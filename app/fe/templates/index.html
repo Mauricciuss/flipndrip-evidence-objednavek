@@ -2,22 +2,22 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="/static/style.css?v=1">
+    <link rel="stylesheet" href="/static/style.css?v=2">
     <title>Login</title>
 </head>
 <body style="display: flex; align-items: center; justify-content: center; height: 100vh;">
     <div class="container" style="width: 400px; padding: 40px; text-align: center; margin: 0;">
         <h2 style="margin-top: 0;">Přihlášení</h2>
         
-        <form action="/login" method="post">
-            <input type="text" name="username" placeholder="Username" style="width:100%; padding:12px; margin: 10px 0; border-radius:8px; border:1px solid #ccc;" required>
-            <input type="password" name="password" placeholder="Password" style="width:100%; padding:12px; margin: 10px 0; border-radius:8px; border:1px solid #ccc;" required>
+        <form action="/login" method="post" style="display: flex; flex-direction: column; align-items: center;">
+            <input type="text" name="username" placeholder="Username" style="width: 280px; padding:12px; margin: 10px 0; border-radius:8px; border:1px solid #ccc;" required>
+            <input type="password" name="password" placeholder="Password" style="width: 280px; padding:12px; margin: 10px 0; border-radius:8px; border:1px solid #ccc;" required>
             
             {% if error %}
             <p style="color: red; font-size: 0.8rem;">{{ error }}</p>
             {% endif %}
             
-            <button type="submit" class="btn-yellow" style="width:100%; margin-top: 10px;">Login</button>
+            <button type="submit" class="btn-yellow" style="width: 280px; margin-top: 10px;">Login</button>
         </form>
     </div>
 </body>

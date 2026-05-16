@@ -2,7 +2,7 @@
     --bg-page: #ebebeb;
     --card-bg: #ffffff;
     --text-main: #1a1a1a;
-    --accent-yellow: #ffeb3b;
+    --accent-yellow: #fdd835;
     --blue-btn: #2b87ff;
     --green-btn: #00b33c;
     --border-radius-lg: 15px;
@@ -17,32 +17,55 @@ body {
     padding: 0;
 }
 
-/* Navigace */
+
 nav {
     background-color: #ebebeb;
     padding: 1.5rem 3rem;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
+    position: relative;
 }
 
 .brand-box {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 15px;
+    padding-top: 3rem;
+    padding-bottom: 1rem;
     font-size: 1.5rem;
-    font-weight: normal;
+    font-weight: bold;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 nav a {
+    position: absolute;
+    top: 1.5rem;
+    right: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     text-decoration: none;
-    color: #444;
+    color: black;
     font-weight: bold;
-    margin-left: 20px;
     font-size: 0.9rem;
+    background-color: var(--accent-yellow);
+    padding: 10px 25px;
+    border-radius: var(--border-radius-sm);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    z-index: 2;
 }
 
-/* Hlavní karta (Container) */
+nav a:hover {
+    background-color: #fdd835;
+    transform: translateY(-1px);
+}
+
+
 .container {
     max-width: 1100px;
     margin: 20px auto 40px auto;
@@ -53,9 +76,14 @@ nav a {
     box-shadow: 0 4px 10px rgba(0,0,0,0.05);
 }
 
-.p-4 { padding: 2rem; }
+.p-4 { padding: 1.5rem 2rem; }
 
-/* Tabulky */
+.container h2 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -74,24 +102,42 @@ thead th {
 td {
     padding: 20px 25px;
     border-bottom: 1px solid #eeeeee;
+    vertical-align: middle;
 }
 
-/* Tlačítka */
+.form-table input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem 1rem;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius-sm);
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #fff;
+}
+
+
 button, .btn {
     padding: 10px 25px;
     border: none;
     border-radius: var(--border-radius-sm);
-    color: white;
     cursor: pointer;
     font-family: Verdana, sans-serif;
-    transition: opacity 0.2s;
+    transition: background-color 0.2s, opacity 0.2s;
+    white-space: nowrap;
 }
 
-.btn-blue { background-color: var(--blue-btn); }
-.btn-green { background-color: var(--green-btn); }
-.btn-yellow { background-color: var(--accent-yellow); color: black; font-weight: bold; }
+.btn-yellow { 
+    background-color: var(--accent-yellow); 
+    color: black; 
+    font-weight: bold; 
+}
 
-/* Grid pro Dashboard */
+.btn-yellow:hover {
+    background-color: #fdd835;
+}
+
+
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -100,7 +146,7 @@ button, .btn {
 }
 
 .card {
-    background: white;
+    background: #fdd835;
     border: 1px solid #ccc;
     border-radius: var(--border-radius-lg);
     padding: 30px;
@@ -113,5 +159,3 @@ button, .btn {
     transform: translateY(-5px);
     box-shadow: 0 8px 20px rgba(0,0,0,0.1);
 }
-
-.disabled { opacity: 0.5; cursor: not-allowed; background: #f9f9f9; }

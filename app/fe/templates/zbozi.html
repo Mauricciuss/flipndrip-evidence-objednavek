@@ -2,14 +2,46 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="/static/style.css?v=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css?v=2">
     <title>Sklad</title>
 </head>
 <body>
     <nav>
-        <div class="brand-box">Přehled skladu</div>
-        <a href="/dashboard">← Zpět</a>
+        <div class="brand-box">Přehled skladových zásob</div>
+        <a class="btn-yellow" href="/dashboard">Zpět</a>
     </nav>
+
+    <div class="container">
+        <div class="p-4">
+            <h2>Vložení nového produktu</h2>
+            <form method="post" action="/zbozi/pridat" class="product-table-form">
+                <table class="form-table">
+                    <thead>
+                        <tr>
+                            <th>Název produktu</th>
+                            <th>Velikost</th>
+                            <th>Cena (CZK)</th>
+                            <th>Skladem</th>
+                            <th style="text-align: right;">Akce</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" name="nazev" placeholder="Tričko Code Life" required style="width: 15rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;"></td>
+                            <td><input type="text" name="velikost" placeholder="L" style="width: 4.5rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;"></td>
+                            <td><input type="number" name="cena" min="0" value="0" required style="width: 4.5rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;"></td>
+                            <td><input type="number" name="skladem" min="1" value="1" required style="width: 4.5rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;"></td>
+                            <td style="text-align: right;">
+                                <button class="btn-yellow" type="submit">Přidat produkt</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </form>
+        </div>
+    </div>
+
     <div class="container">
         <table>
             <thead>
@@ -17,9 +49,8 @@
                     <th>Produkt</th>
                     <th>Velikost</th>
                     <th>Cena</th>
-                    <th style="text-align: right;">
-                        <button class="btn-yellow" style="font-size: 0.7rem;">+ NASKLADNIT</button>
-                    </th>
+                    <th style="text-align: right;">Naskladnit (ks)</th>
+                    <th style="text-align: right; padding-right: 1rem;">Akce</th>
                 </tr>
             </thead>
             <tbody>
@@ -27,13 +58,22 @@
                 <tr>
                     <td>
                         <strong>{{ polozka.nazev }}</strong><br>
-                        <small style="color: #888;">Skladem: {{ polozka.skladem }}ks</small>
+                        <small style="color: #888;">Skladem: {{ polozka.skladem }} ks</small>
                     </td>
                     <td>{{ polozka.velikost }}</td>
                     <td>{{ polozka.cena }} CZK</td>
-                    <td style="text-align: right;">
-                        <button class="btn-blue">Upravit</button>
-                    </td>
+                    
+                    <form method="post" action="/zbozi/naskladnit" style="display: contents;">
+                        <input type="hidden" name="product_id" value="{{ polozka.id }}">
+                        
+                        <td style="text-align: right;">
+                            <input type="number" name="quantity" placeholder="Počet kusů" min="1" value="" oninput="if(this.value !== '' && this.value < 1) this.value = 1;" required style="width: 5.5rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;">
+                        </td>
+                        
+                        <td style="text-align: right;">
+                            <button class="btn-yellow" type="submit">Naskladnit</button>
+                        </td>
+                    </form>
                 </tr>
                 {% endfor %}
             </tbody>

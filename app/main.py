@@ -28,9 +28,9 @@ settings = get_settings()
 BASE_DIR = Path(__file__).resolve().parent
 FE_PATH = BASE_DIR / "fe"
 
-# BASE_DIR = /app/app
+"""# BASE_DIR = /app/app
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FE_PATH = os.path.join(BASE_DIR, "fe")
+FE_PATH = os.path.join(BASE_DIR, "fe")"""
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -52,6 +52,7 @@ app.include_router(stock_router)
 
 
 class Product(BaseModel):
+    id: int #pridan identifikator pro naslednou praci s produktem - pridani...
     nazev: str
     velikost: str
     cena: int
@@ -75,8 +76,26 @@ class LoginResponse(BaseModel):
     message: str
 
 
+class AddProductRequest(BaseModel): #POST /api/zbozi
+    nazev: str
+    velikost: str | None = None #kdyby nahodou produkt nemel velist
+    cena: int
+    skladem: int
+
+
+class RestockRequest(BaseModel): #POST /api/zbozi/restock
+    product_id: int
+    quantity: int
+
+
+class ApiResponse(BaseModel):
+    success: bool
+    message: str #"Produkt byl přidán" "Neplatné parametry"
+
+
 def _product_from_stock_item(item: StockItem) -> Product:
     return Product(
+        id=item.id, #class produkt ma nove id
         nazev=item.name,
         velikost=item.size or "",
         cena=int(item.price),
@@ -122,6 +141,22 @@ def api_objednavky(
 @app.post("/api/login", response_model=LoginResponse)
 async def api_login(payload: LoginRequest) -> LoginResponse:
     return _login_response(payload.username, payload.password)
+
+
+@app.post("/api/zbozi", response_model=ApiResponse)
+async def api_add_product(payload: AddProductRequest) -> ApiResponse:
+    if not payload.nazev or payload.cena < 0 or payload.skladem < 0:
+        return ApiResponse(success=False, message="Neplatné parametry")
+    # TODO: vlozeni produktu do databaze
+    return ApiResponse(success=True, message="Produkt byl přidán")
+
+
+@app.post("/api/zbozi/restock", response_model=ApiResponse)
+async def api_restock_product(payload: RestockRequest) -> ApiResponse:
+    if payload.product_id <= 0 or payload.quantity <= 0:
+        return ApiResponse(success=False, message="Neplatné parametry")
+    # TODO: naskladneni produktu v databazi
+    return ApiResponse(success=True, message="Produkt byl naskladněn")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -177,6 +212,42 @@ async def zbozi_page(
             ],
         },
     )
+
+
+@app.post("/zbozi/naskladnit", response_class=HTMLResponse)
+async def zbozi_restock(request: Request) -> Response:
+    form = await request.form()
+    product_id = form.get("product_id")
+    quantity = form.get("quantity")
+    try:
+        int(product_id)
+        int(quantity)
+    except (TypeError, ValueError):
+        return RedirectResponse(url="/zbozi", status_code=status.HTTP_303_SEE_OTHER)
+
+    # TODO: naskladnit produkt v databazi
+    return RedirectResponse(url="/zbozi", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@app.post("/zbozi/pridat", response_class=HTMLResponse)
+async def zbozi_add(request: Request) -> Response:
+    form = await request.form()
+    name = form.get("nazev", "").strip()
+    size = form.get("velikost", "").strip()
+    price = form.get("cena", "").strip()
+    quantity = form.get("skladem", "").strip()
+
+    if not name:
+        return RedirectResponse(url="/zbozi", status_code=status.HTTP_303_SEE_OTHER)
+
+    try:
+        int(price)
+        int(quantity)
+    except (TypeError, ValueError):
+        return RedirectResponse(url="/zbozi", status_code=status.HTTP_303_SEE_OTHER)
+
+    # TODO: vytvorit produkt v databazi
+    return RedirectResponse(url="/zbozi", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @app.get("/objednavky", response_class=HTMLResponse)
