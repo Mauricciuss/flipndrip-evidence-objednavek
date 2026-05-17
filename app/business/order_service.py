@@ -1,6 +1,5 @@
-from app.business.interfaces import OrderServiceInterface
 from app.business.order import Order, OrderStatus
-from app.data.interfaces import OrderRecord, OrderRepositoryInterface
+from app.interfaces import OrderRecord, OrderRepositoryInterface, OrderServiceInterface
 
 
 class OrderService(OrderServiceInterface):

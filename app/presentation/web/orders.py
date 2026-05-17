@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, Response
 
-from app.business.interfaces import OrderServiceInterface
 from app.dependencies import get_order_service
+from app.interfaces import OrderServiceInterface
 from app.presentation.view_models import OrderDetailView, OrderView
 from app.presentation.web.assets import templates
 
@@ -15,14 +15,17 @@ async def objednavky_page(
     request: Request,
     service: OrderServiceInterface = Depends(get_order_service),
 ) -> Response:
+    orders = service.list_orders()
+    order_details = [
+        OrderDetailView.from_business(order).model_dump()
+        for order in orders
+    ]
     return templates.TemplateResponse(
         request=request,
         name="objednavky.html",
         context={
-            "objednavky": [
-                OrderView.from_business(order)
-                for order in service.list_orders()
-            ],
+            "objednavky": [OrderView.from_business(order) for order in orders],
+            "detaily_objednavek": order_details,
         },
     )
 

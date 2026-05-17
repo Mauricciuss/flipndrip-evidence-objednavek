@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from app.business.interfaces import AuthenticationServiceInterface
 from app.dependencies import get_authentication_service
+from app.interfaces import AuthenticationServiceInterface
 from app.presentation.web.forms import read_form_values
 from app.presentation.web.assets import templates
 

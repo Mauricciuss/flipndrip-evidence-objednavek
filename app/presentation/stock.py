@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.dependencies import get_inventory_service
-from app.business.interfaces import InventoryServiceInterface
+from app.interfaces import InventoryServiceInterface
 from app.presentation.schemas import StockItemResponse
 
 

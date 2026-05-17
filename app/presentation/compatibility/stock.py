@@ -2,8 +2,8 @@ from decimal import Decimal
 
 from fastapi import APIRouter, Depends
 
-from app.business.interfaces import InventoryServiceInterface
 from app.dependencies import get_inventory_service
+from app.interfaces import InventoryServiceInterface
 from app.presentation.compatibility.schemas import (
     AddProductRequest,
     ApiResponse,

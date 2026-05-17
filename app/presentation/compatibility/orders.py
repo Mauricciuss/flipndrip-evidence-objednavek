@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
-from app.business.interfaces import OrderServiceInterface
 from app.dependencies import get_order_service
+from app.interfaces import OrderServiceInterface
 from app.presentation.view_models import OrderView
 
 

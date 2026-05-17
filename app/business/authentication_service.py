@@ -1,6 +1,8 @@
 from app.business.authentication import AuthenticationResult
-from app.business.interfaces import AuthenticationServiceInterface
-from app.data.interfaces import AuthenticationRepositoryInterface
+from app.interfaces import (
+    AuthenticationRepositoryInterface,
+    AuthenticationServiceInterface,
+)
 
 
 class AuthenticationService(AuthenticationServiceInterface):

@@ -30,11 +30,7 @@
                     <td>{{ obj.adresa }}</td>
                     <td>{{ obj.zpusob_platby }}</td>
                     <td style="text-align: right;">
-<<<<<<< HEAD
-                        <a class="btn btn-blue" href="/objednavky/{{ obj.id }}">Detail</a>
-=======
-                        <button class="btn-yellow" onclick="openDetail({{ obj.id }})">Detail</button>
->>>>>>> main
+                        <button class="btn-yellow" type="button" onclick="openDetail({{ obj.id }})">Detail</button>
                     </td>
                 </tr>
                 {% else %}
@@ -50,57 +46,67 @@
         <div class="modal-content">
             <span class="close" onclick="closeDetail()">&times;</span>
             <h2>Detail objednávky</h2>
-            <div id="detailContent">
-                <p style="text-align: center; color: #888;">Načítání...</p>
-            </div>
+            <div id="detailContent"></div>
         </div>
     </div>
 
+    <script id="order-details" type="application/json">
+        {{ detaily_objednavek | tojson }}
+    </script>
     <script>
+        const orderDetails = JSON.parse(
+            document.getElementById("order-details").textContent,
+        );
+        const detailById = new Map(orderDetails.map((detail) => [detail.id, detail]));
+
         function openDetail(orderId) {
-            const modal = document.getElementById('detailModal');
-            const content = document.getElementById('detailContent');
-            
-            content.innerHTML = '<p style="text-align: center; color: #888;">Načítání...</p>';
-            modal.style.display = 'block';
-            
-            fetch(`/api/objednavky/${orderId}`)
-                .then(response => response.json())
-                .then(data => {
-                    content.innerHTML = `
-                        <div class="detail-group">
-                            <label>Číslo objednávky:</label>
-                            <p>#${data.id}</p>
-                        </div>
-                        <div class="detail-group">
-                            <label>Čas přijetí:</label>
-                            <p>${data.cas_prijeti}</p>
-                        </div>
-                        <div class="detail-group">
-                            <label>Adresa doručení:</label>
-                            <p>${data.adresa}</p>
-                        </div>
-                        <div class="detail-group">
-                            <label>Způsob platby:</label>
-                            <p>${data.zpusob_platby}</p>
-                        </div>
-                    `;
-                })
-                .catch(error => {
-                    console.error('Chyba:', error);
-                    content.innerHTML = '<p style="color: red;">Chyba při načítání detailů</p>';
-                });
+            const modal = document.getElementById("detailModal");
+            const content = document.getElementById("detailContent");
+            const detail = detailById.get(orderId);
+
+            if (!detail) {
+                content.innerHTML = '<p style="color: red;">Detail objednávky nebyl nalezen</p>';
+                modal.style.display = "block";
+                return;
+            }
+
+            content.innerHTML = `
+                <div class="detail-group">
+                    <label>Číslo objednávky:</label>
+                    <p>#${detail.id}</p>
+                </div>
+                <div class="detail-group">
+                    <label>Stav:</label>
+                    <p>${detail.stav}</p>
+                </div>
+                <div class="detail-group">
+                    <label>Čas přijetí:</label>
+                    <p>${detail.cas_prijeti}</p>
+                </div>
+                <div class="detail-group">
+                    <label>Adresa doručení:</label>
+                    <p>${detail.adresa}</p>
+                </div>
+                <div class="detail-group">
+                    <label>Celková cena:</label>
+                    <p>${detail.celkova_cena} CZK</p>
+                </div>
+                <div class="detail-group">
+                    <label>Platba:</label>
+                    <p>${detail.platba}</p>
+                </div>
+            `;
+            modal.style.display = "block";
         }
-        
+
         function closeDetail() {
-            const modal = document.getElementById('detailModal');
-            modal.style.display = 'none';
+            document.getElementById("detailModal").style.display = "none";
         }
-        
+
         window.onclick = function(event) {
-            const modal = document.getElementById('detailModal');
-            if (event.target == modal) {
-                modal.style.display = 'none';
+            const modal = document.getElementById("detailModal");
+            if (event.target === modal) {
+                modal.style.display = "none";
             }
         }
     </script>

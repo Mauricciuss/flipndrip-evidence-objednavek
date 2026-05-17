@@ -5,7 +5,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
-from app.data.interfaces import OrderRecord, OrderRepositoryInterface
+from app.interfaces import OrderRecord, OrderRepositoryInterface
 from app.persistence.models import OrderModel, PaymentModel
 
 

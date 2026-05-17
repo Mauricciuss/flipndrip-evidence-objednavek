@@ -2,18 +2,16 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.business.authentication_service import AuthenticationService
-from app.business.interfaces import (
+from app.interfaces import (
     AuthenticationServiceInterface,
+    AuthenticationRepositoryInterface,
     InventoryServiceInterface,
+    InventoryRepositoryInterface,
     OrderServiceInterface,
+    OrderRepositoryInterface,
 )
 from app.business.inventory_service import InventoryService
 from app.business.order_service import OrderService
-from app.data.interfaces import (
-    AuthenticationRepositoryInterface,
-    InventoryRepositoryInterface,
-    OrderRepositoryInterface,
-)
 from app.persistence.authentication_repository import AuthenticationRepository
 from app.persistence.database import get_session
 from app.persistence.inventory_repository import InventoryRepository

@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel
 
-from app.business.inventory import StockItem
+from app.business.inventory import StockItem, Warehouse
 from app.business.order import Order
 
 
@@ -22,6 +22,21 @@ class ProductView(BaseModel):
             cena=int(item.price),
             skladem=item.stocked_quantity,
         )
+
+
+class WarehouseView(BaseModel):
+    id: int
+    nazev: str
+
+    @classmethod
+    def from_business(cls, warehouse: Warehouse) -> "WarehouseView":
+        return cls(id=warehouse.id, nazev=warehouse.name)
+
+
+class WarehouseStockGroupView(BaseModel):
+    id: int
+    nazev: str
+    produkty: list[ProductView]
 
 
 class OrderView(BaseModel):

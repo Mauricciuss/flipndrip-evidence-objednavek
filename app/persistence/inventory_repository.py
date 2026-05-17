@@ -5,7 +5,12 @@ from decimal import Decimal
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.data.interfaces import InventoryRepositoryInterface, StockItemRecord
+from app.interfaces import (
+    InventoryRepositoryInterface,
+    StockItemRecord,
+    WarehouseRecord,
+    WarehouseStockItemRecord,
+)
 from app.persistence.models import ProductModel, RestockModel, WarehouseModel
 
 
@@ -27,6 +32,41 @@ class InventoryRepository(InventoryRepositoryInterface):
         return [
             self._to_record(product, quantities.get(product.id, 0))
             for product in products
+        ]
+
+    def list_warehouses(self) -> Sequence[WarehouseRecord]:
+        warehouses = self._session.scalars(
+            select(WarehouseModel).order_by(WarehouseModel.id),
+        ).all()
+        return [self._warehouse_to_record(warehouse) for warehouse in warehouses]
+
+    def list_warehouse_stock_items(self) -> Sequence[WarehouseStockItemRecord]:
+        rows = self._session.execute(
+            select(
+                WarehouseModel,
+                ProductModel,
+                func.coalesce(func.sum(RestockModel.quantity), 0),
+            )
+            .join(RestockModel, RestockModel.warehouse_id == WarehouseModel.id)
+            .join(ProductModel, ProductModel.id == RestockModel.product_id)
+            .options(
+                joinedload(ProductModel.category),
+                joinedload(ProductModel.manufacturer),
+            )
+            .where(
+                RestockModel.warehouse_id.is_not(None),
+                RestockModel.product_id.is_not(None),
+            )
+            .group_by(WarehouseModel.id, ProductModel.id)
+            .order_by(WarehouseModel.id, ProductModel.id),
+        ).all()
+
+        return [
+            WarehouseStockItemRecord(
+                warehouse=self._warehouse_to_record(warehouse),
+                item=self._to_record(product, int(quantity or 0)),
+            )
+            for warehouse, product, quantity in rows
         ]
 
     def get_stock_item(self, product_id: int) -> StockItemRecord | None:
@@ -71,13 +111,14 @@ class InventoryRepository(InventoryRepositoryInterface):
         self,
         product_id: int,
         quantity: int,
+        warehouse_id: int | None = None,
     ) -> StockItemRecord | None:
         product = self._session.get(ProductModel, product_id)
         if product is None:
             return None
 
         restock = RestockModel(
-            warehouse_id=self._default_warehouse_id(),
+            warehouse_id=self._resolve_warehouse_id(warehouse_id),
             product_id=product_id,
             stocked_at=date.today().isoformat(),
             quantity=quantity,
@@ -109,14 +150,20 @@ class InventoryRepository(InventoryRepositoryInterface):
         )
         return int(quantity or 0)
 
-    def _default_warehouse_id(self) -> int:
-        # Use the first configured warehouse for UI restocks.
-        warehouse_id = self._session.scalar(
+    def _resolve_warehouse_id(self, warehouse_id: int | None) -> int:
+        if warehouse_id is not None:
+            warehouse = self._session.get(WarehouseModel, warehouse_id)
+            if warehouse is None:
+                raise ValueError("Warehouse was not found")
+            return warehouse.id
+
+        # Compatibility callers without a warehouse keep using the first one.
+        default_warehouse_id = self._session.scalar(
             select(WarehouseModel.id).order_by(WarehouseModel.id),
         )
-        if warehouse_id is None:
+        if default_warehouse_id is None:
             raise RuntimeError("No warehouse is configured")
-        return warehouse_id
+        return default_warehouse_id
 
     @staticmethod
     def _to_record(product: ProductModel, quantity: int) -> StockItemRecord:
@@ -128,4 +175,11 @@ class InventoryRepository(InventoryRepositoryInterface):
             size=product.size,
             price=Decimal(product.price or 0),
             stocked_quantity=quantity,
+        )
+
+    @staticmethod
+    def _warehouse_to_record(warehouse: WarehouseModel) -> WarehouseRecord:
+        return WarehouseRecord(
+            id=warehouse.id,
+            name=warehouse.name or "",
         )

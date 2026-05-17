@@ -11,3 +11,15 @@ class StockItem:
     size: str | None
     price: Decimal
     stocked_quantity: int
+
+
+@dataclass(frozen=True)
+class Warehouse:
+    id: int
+    name: str
+
+
+@dataclass(frozen=True)
+class WarehouseStockItem:
+    warehouse: Warehouse
+    item: StockItem
