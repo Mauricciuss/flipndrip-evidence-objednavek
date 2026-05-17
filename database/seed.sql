@@ -34,6 +34,7 @@ INSERT INTO "Poslicek" VALUES
 (5, 'Alena', 'Kučerová', 1, 3, 6);
 
 INSERT INTO "Sklad" VALUES (1, 'Centrální sklad Praha', 1, 1);
+INSERT INTO "Sklad" VALUES (2, 'Venkovský sklad Brno', 2, 1);
 
 INSERT INTO "Produkt" VALUES 
 (1, 'Tričko "Kód je život" černé', 1, 1, 'L', 499),
