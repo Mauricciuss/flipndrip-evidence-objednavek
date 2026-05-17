@@ -1,0 +1,19 @@
+stages:
+  - build
+# - test
+
+build-docker:
+  stage: build
+  image: docker:24.0.7
+  services:
+    - docker:24.0.7-dind # Umožňuje spouštět Docker příkazy uvnitř GitLab pipeline
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  before_script:
+    # Automatické přihlášení do integrovaného úložiště balíčků v GitLabu
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - echo "Sestavuji Docker image podle Dockerfile..."
+    - docker build -t $IMAGE_TAG .
+    - echo "Sestavení úspěšné. Odesílám do Container Registry..."
+    - docker push $IMAGE_TAG
