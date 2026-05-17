@@ -30,7 +30,7 @@
                     <td>{{ obj.adresa }}</td>
                     <td>{{ obj.zpusob_platby }}</td>
                     <td style="text-align: right;">
-                        <button class="btn-blue">Detail</button>
+                        <a class="btn btn-blue" href="/objednavky/{{ obj.id }}">Detail</a>
                     </td>
                 </tr>
                 {% else %}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/static/style.css?v=2">
+    <title>Detail objednávky</title>
+</head>
+<body>
+    <nav>
+        <div class="brand-box">Detail objednávky #{{ objednavka.id }}</div>
+        <a class="btn-yellow" href="/objednavky">Zpět</a>
+    </nav>
+    <div class="container">
+        <table>
+            <tbody>
+                <tr>
+                    <th>Stav</th>
+                    <td>{{ objednavka.stav }}</td>
+                </tr>
+                <tr>
+                    <th>Čas přijetí</th>
+                    <td>{{ objednavka.cas_prijeti }}</td>
+                </tr>
+                <tr>
+                    <th>Adresa doručení</th>
+                    <td>{{ objednavka.adresa }}</td>
+                </tr>
+                <tr>
+                    <th>Celková cena</th>
+                    <td>{{ objednavka.celkova_cena }} CZK</td>
+                </tr>
+                <tr>
+                    <th>Platba</th>
+                    <td>{{ objednavka.platba }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,9 +1,9 @@
-from urllib.parse import parse_qs
-
-from fastapi import APIRouter, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from app.business.authentication import authenticate
+from app.business.interfaces import AuthenticationServiceInterface
+from app.dependencies import get_authentication_service
+from app.presentation.web.forms import read_form_values
 from app.presentation.web.assets import templates
 
 
@@ -20,11 +20,16 @@ async def login_page(request: Request) -> Response:
 
 
 @router.post("/login", response_class=HTMLResponse)
-async def login_form(request: Request) -> Response:
-    form = parse_qs((await request.body()).decode())
-    result = authenticate(
-        form.get("username", [""])[0],
-        form.get("password", [""])[0],
+async def login_form(
+    request: Request,
+    service: AuthenticationServiceInterface = Depends(
+        get_authentication_service,
+    ),
+) -> Response:
+    form = await read_form_values(request)
+    result = service.authenticate(
+        form.get("username", ""),
+        form.get("password", ""),
     )
     if result.success:
         return RedirectResponse(

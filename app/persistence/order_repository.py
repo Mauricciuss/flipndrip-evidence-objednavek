@@ -6,8 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.business.interfaces import OrderRepositoryInterface
-from app.business.order import Order, OrderDraft, OrderStatus
-from app.persistence.models import OrderModel
+from app.business.order import Order, OrderStatus
+from app.persistence.models import OrderModel, PaymentModel
 
 
 class OrderRepository(OrderRepositoryInterface):
@@ -19,6 +19,7 @@ class OrderRepository(OrderRepositoryInterface):
             select(OrderModel)
             .options(
                 joinedload(OrderModel.delivery_address),
+                joinedload(OrderModel.payment).joinedload(PaymentModel.currency),
                 joinedload(OrderModel.status),
             )
             .order_by(OrderModel.id),
@@ -31,6 +32,7 @@ class OrderRepository(OrderRepositoryInterface):
             select(OrderModel)
             .options(
                 joinedload(OrderModel.delivery_address),
+                joinedload(OrderModel.payment).joinedload(PaymentModel.currency),
                 joinedload(OrderModel.status),
             )
             .where(OrderModel.id == order_id),
@@ -39,50 +41,9 @@ class OrderRepository(OrderRepositoryInterface):
             return None
         return self._to_business(order_model)
 
-    def create_order(self, order: OrderDraft) -> Order:
-        order_model = OrderModel(
-            customer_id=order.customer_id,
-            status_id=order.status_id,
-            total_price=order.total_price,
-            delivery_address_id=order.delivery_address_id,
-            payment_id=order.payment_id,
-            created_at=order.created_at.date().isoformat(),
-        )
-        self._session.add(order_model)
-        self._session.commit()
-        self._session.refresh(order_model)
-
-        created_order = self.get_order(order_model.id)
-        if created_order is None:
-            raise RuntimeError("Created order could not be loaded")
-        return created_order
-
-    def update_order(self, order_id: int, order: OrderDraft) -> Order | None:
-        order_model = self._session.get(OrderModel, order_id)
-        if order_model is None:
-            return None
-
-        order_model.customer_id = order.customer_id
-        order_model.status_id = order.status_id
-        order_model.total_price = order.total_price
-        order_model.delivery_address_id = order.delivery_address_id
-        order_model.payment_id = order.payment_id
-        order_model.created_at = order.created_at.date().isoformat()
-        self._session.commit()
-
-        return self.get_order(order_id)
-
-    def delete_order(self, order_id: int) -> bool:
-        order_model = self._session.get(OrderModel, order_id)
-        if order_model is None:
-            return False
-
-        self._session.delete(order_model)
-        self._session.commit()
-        return True
-
     @staticmethod
     def _to_business(order_model: OrderModel) -> Order:
+        payment = order_model.payment
         return Order(
             id=order_model.id,
             status=OrderRepository._order_status(order_model),
@@ -90,6 +51,15 @@ class OrderRepository(OrderRepositoryInterface):
             delivery_address=OrderRepository._format_address(order_model),
             created_at=OrderRepository._parse_created_at(
                 order_model.created_at,
+            ),
+            payment_amount=(
+                Decimal(payment.amount)
+                if payment and payment.amount is not None
+                else None
+            ),
+            payment_currency=payment.currency.code if payment and payment.currency else None,
+            paid_at=OrderRepository._parse_optional_datetime(
+                payment.paid_at if payment else None,
             ),
         )
 
@@ -115,4 +85,10 @@ class OrderRepository(OrderRepositoryInterface):
     def _parse_created_at(value: str | None) -> datetime:
         if value is None:
             return datetime.now(UTC)
+        return datetime.fromisoformat(value)
+
+    @staticmethod
+    def _parse_optional_datetime(value: str | None) -> datetime | None:
+        if value is None:
+            return None
         return datetime.fromisoformat(value)

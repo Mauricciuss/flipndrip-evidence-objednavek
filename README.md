@@ -34,17 +34,19 @@ Frontend z mainu bezi na:
 ```text
 GET /
 GET /dashboard
-GET /zbozi
 GET /objednavky
+GET /objednavky/{id}
+GET /zbozi
 ```
 
 Stranky `/zbozi` a `/objednavky` jsou napojene na existujici business a persistence
-vrstvy.
+vrstvy. Login pouziva uzivatele ulozene v databazi; seed obsahuje napr.
+`admin_pavel` / `hash123`.
 
 Zakladni endpoint pro objednavky:
 
 ```text
-GET /orders
+GET /api/orders
 ```
 
 Ten vraci seznam objednavek ulozenych v SQLite databazi naplnene daty z databazoveho
@@ -53,7 +55,7 @@ skriptu `database/seed.sql`.
 Zakladni endpoint pro zbozi na sklade:
 
 ```text
-GET /stock
+GET /api/stock
 ```
 
 Ten vraci produkty ze skladove databaze vcetne kategorie, vyrobce, velikosti, ceny a
@@ -68,12 +70,12 @@ POST /api/login
 ```
 
 Endpointy `/api/objednavky` a `/api/zbozi` pouzivaji stejne service vrstvy jako
-`/orders` a `/stock`. Login je zatim jen puvodni frontendova kostra.
+`/api/orders` a `/api/stock`.
 
 Health endpoint:
 
 ```text
-GET /health
+GET /api/health
 ```
 
 Soucasne je dostupny Swagger na 
@@ -93,11 +95,13 @@ zustavaji pouze databazove skripty ve slozce `database/`.
 
 Projekt je rozdeleny na tri jasne vrstvy:
 
-- `app/presentation` - HTTP vrstva ve FastAPI. Resi endpointy, dependency injection a response schemata.
+- `app/presentation` - HTTP vrstva ve FastAPI. Resi endpointy a response schemata.
 - `app/business` - logicka vrstva. Obsahuje business objekty, service tridy a rozhrani mezi vrstvami.
 - `app/persistence` - datova vrstva. Obsahuje SQLAlchemy modely, session a repository implementace.
 
 Hranice vrstev jsou oddelene rozhranimi v `app/business/interfaces.py`:
 
-- `OrderServiceInterface` pouziva presentation vrstva.
-- `OrderRepositoryInterface` implementuje persistence vrstva a pouziva business vrstva.
+- `AuthenticationServiceInterface`, `OrderServiceInterface` a `InventoryServiceInterface`
+  pouziva presentation vrstva.
+- `AuthenticationRepositoryInterface`, `OrderRepositoryInterface` a
+  `InventoryRepositoryInterface` implementuje persistence vrstva a pouziva business vrstva.

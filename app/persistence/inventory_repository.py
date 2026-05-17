@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import func, select
@@ -6,7 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.business.interfaces import InventoryRepositoryInterface
 from app.business.inventory import StockItem, StockItemDraft
-from app.persistence.models import ProductModel, RestockModel
+from app.persistence.models import ProductModel, RestockModel, WarehouseModel
 
 
 class InventoryRepository(InventoryRepositoryInterface):
@@ -60,34 +61,29 @@ class InventoryRepository(InventoryRepositoryInterface):
             raise RuntimeError("Created stock item could not be loaded")
         return created_item
 
-    def update_stock_item(
+    def restock_stock_item(
         self,
         product_id: int,
-        item: StockItemDraft,
+        quantity: int,
     ) -> StockItem | None:
         product = self._session.get(ProductModel, product_id)
         if product is None:
             return None
 
-        product.name = item.name
-        product.category_id = item.category_id
-        product.manufacturer_id = item.manufacturer_id
-        product.size = item.size
-        product.price = item.price
+        restock = RestockModel(
+            warehouse_id=self._default_warehouse_id(),
+            product_id=product_id,
+            stocked_at=date.today().isoformat(),
+            quantity=quantity,
+            purchase_price=product.price or Decimal(0),
+        )
+        self._session.add(restock)
         self._session.commit()
 
         return self.get_stock_item(product_id)
 
-    def delete_stock_item(self, product_id: int) -> bool:
-        product = self._session.get(ProductModel, product_id)
-        if product is None:
-            return False
-
-        self._session.delete(product)
-        self._session.commit()
-        return True
-
     def _load_quantities_by_product(self) -> dict[int, int]:
+        # Aggregate all restocks per product.
         rows = self._session.execute(
             select(
                 RestockModel.product_id,
@@ -106,6 +102,15 @@ class InventoryRepository(InventoryRepositoryInterface):
             ),
         )
         return int(quantity or 0)
+
+    def _default_warehouse_id(self) -> int:
+        # Use the first configured warehouse for UI restocks.
+        warehouse_id = self._session.scalar(
+            select(WarehouseModel.id).order_by(WarehouseModel.id),
+        )
+        if warehouse_id is None:
+            raise RuntimeError("No warehouse is configured")
+        return warehouse_id
 
     @staticmethod
     def _to_business(product: ProductModel, quantity: int) -> StockItem:
