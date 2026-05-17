@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/static/style.css?v=2">
+    <link rel="stylesheet" href="/static/style.css?v=3">
     <title>Sklad</title>
 </head>
 <body>
@@ -12,72 +12,124 @@
         <a class="btn-yellow" href="/dashboard">Zpět</a>
     </nav>
 
-    <div class="container">
-        <div class="p-4">
-            <h2>Vložení nového produktu</h2>
-            <form method="post" action="/zbozi/pridat" class="product-table-form">
-                <table class="form-table">
-                    <thead>
-                        <tr>
-                            <th>Název produktu</th>
-                            <th>Velikost</th>
-                            <th>Cena (CZK)</th>
-                            <th>Skladem</th>
-                            <th style="text-align: right;">Akce</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><input type="text" name="nazev" placeholder="Tričko Code Life" required style="width: 15rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;"></td>
-                            <td><input type="text" name="velikost" placeholder="L" style="width: 4.5rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;"></td>
-                            <td><input type="number" name="cena" min="0" value="0" required style="width: 4.5rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;"></td>
-                            <td><input type="number" name="skladem" min="1" value="1" required style="width: 4.5rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;"></td>
-                            <td style="text-align: right;">
-                                <button class="btn-yellow" type="submit">Přidat produkt</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </form>
+    <div class="container action-bar">
+        <div class="p-4" style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin: 0;">Skladové zásoby</h2>
+            <button class="btn-yellow" onclick="openModal()">+ Přidat nový produkt</button>
         </div>
     </div>
 
     <div class="container">
-        <table>
-            <thead>
-                <tr>
-                    <th>Produkt</th>
-                    <th>Velikost</th>
-                    <th>Cena</th>
-                    <th style="text-align: right;">Naskladnit (ks)</th>
-                    <th style="text-align: right; padding-right: 1rem;">Akce</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for polozka in produkty %}
-                <tr>
-                    <td>
-                        <strong>{{ polozka.nazev }}</strong><br>
-                        <small style="color: #888;">Skladem: {{ polozka.skladem }} ks</small>
-                    </td>
-                    <td>{{ polozka.velikost }}</td>
-                    <td>{{ polozka.cena }} CZK</td>
-                    
-                    <form method="post" action="/zbozi/naskladnit" style="display: contents;">
-                        <input type="hidden" name="product_id" value="{{ polozka.id }}">
-                        
-                        <td style="text-align: right;">
-                            <input type="number" name="quantity" placeholder="Počet kusů" min="1" value="" oninput="if(this.value !== '' && this.value < 1) this.value = 1;" required style="width: 5.5rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;">
-                        </td>
-                        
-                        <td style="text-align: right;">
-                            <button class="btn-yellow" type="submit">Naskladnit</button>
-                        </td>
-                    </form>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        {% if sklady %}
+            {% for sklad in sklady %}
+            <details class="warehouse-accordion" {% if loop.first %}close{% endif %}>
+                <summary class="warehouse-header">
+                    <div class="warehouse-title-wrapper">
+                        <span class="accordion-icon">▶</span>
+                        <h2>{{ sklad.nazev }}</h2>
+                    </div>
+                    <span class="product-count">{{ sklad.produkty|length }} produktů</span>
+                </summary>
+                
+                <div class="warehouse-content">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produkt</th>
+                                <th>Velikost</th>
+                                <th>Cena</th>
+                                <th style="text-align: right;">Naskladnit (ks)</th>
+                                <th style="text-align: right; padding-right: 1rem;">Akce</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for polozka in sklad.produkty %}
+                            <tr>
+                                <td>
+                                    <strong>{{ polozka.nazev }}</strong><br>
+                                    <small style="color: #888;">Skladem: {{ polozka.skladem }} ks</small>
+                                </td>
+                                <td>{{ polozka.velikost }}</td>
+                                <td>{{ polozka.cena }} CZK</td>
+                                
+                                <form method="post" action="/zbozi/naskladnit" style="display: contents;">
+                                    <input type="hidden" name="product_id" value="{{ polozka.id }}">
+                                    <td style="text-align: right;">
+                                        <input type="number" name="quantity" placeholder="0" min="1" required style="width: 4rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 0.5rem;">
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <button class="btn-yellow" type="submit">Naskladnit</button>
+                                    </td>
+                                </form>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+            {% endfor %}
+        {% else %}
+            <div class="p-4">
+                <p style="text-align: center; color: #666;">Žádné dostupné produkty</p>
+            </div>
+        {% endif %}
     </div>
+
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Nový produkt</h2>
+            <form method="post" action="/zbozi/pridat">
+                <div class="detail-group">
+                    <label>Název produktu</label>
+                    <input type="text" name="nazev" placeholder="Např. Tričko Code Life" required>
+                </div>
+                
+                <div style="display: flex; gap: 15px;">
+                    <div class="detail-group" style="flex: 1;">
+                        <label>Velikost</label>
+                        <input type="text" name="velikost" placeholder="L, XL, Univ...">
+                    </div>
+                    <div class="detail-group" style="flex: 1;">
+                        <label>Cena (CZK)</label>
+                        <input type="number" name="cena" min="0" value="0" required>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <div class="detail-group" style="flex: 1;">
+                        <label>Počáteční stav</label>
+                        <input type="number" name="skladem" min="0" value="0" required>
+                    </div>
+                    <div class="detail-group" style="flex: 1;">
+                        <label>Cílový sklad</label>
+                        <select name="sklad_nazev" required>
+                            <option value="Centrální sklad Praha">Praha</option>
+                            <option value="Regionální sklad Brno">Brno</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-yellow" style="width: 100%; margin-top: 10px; padding: 15px;">Uložit do databáze</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            document.getElementById("addProductModal").style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById("addProductModal").style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            let modal = document.getElementById("addProductModal");
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
 </body>
 </html>
