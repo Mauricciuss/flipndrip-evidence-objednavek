@@ -5,8 +5,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
-from app.business.interfaces import OrderRepositoryInterface
-from app.business.order import Order, OrderStatus
+from app.data.interfaces import OrderRecord, OrderRepositoryInterface
 from app.persistence.models import OrderModel, PaymentModel
 
 
@@ -14,7 +13,7 @@ class OrderRepository(OrderRepositoryInterface):
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def list_orders(self) -> Sequence[Order]:
+    def list_orders(self) -> Sequence[OrderRecord]:
         order_models = self._session.scalars(
             select(OrderModel)
             .options(
@@ -25,9 +24,9 @@ class OrderRepository(OrderRepositoryInterface):
             .order_by(OrderModel.id),
         ).all()
 
-        return [self._to_business(order_model) for order_model in order_models]
+        return [self._to_record(order_model) for order_model in order_models]
 
-    def get_order(self, order_id: int) -> Order | None:
+    def get_order(self, order_id: int) -> OrderRecord | None:
         order_model = self._session.scalar(
             select(OrderModel)
             .options(
@@ -39,14 +38,14 @@ class OrderRepository(OrderRepositoryInterface):
         )
         if order_model is None:
             return None
-        return self._to_business(order_model)
+        return self._to_record(order_model)
 
     @staticmethod
-    def _to_business(order_model: OrderModel) -> Order:
+    def _to_record(order_model: OrderModel) -> OrderRecord:
         payment = order_model.payment
-        return Order(
+        return OrderRecord(
             id=order_model.id,
-            status=OrderRepository._order_status(order_model),
+            status=order_model.status.value if order_model.status else None,
             total_price=Decimal(order_model.total_price or 0),
             delivery_address=OrderRepository._format_address(order_model),
             created_at=OrderRepository._parse_created_at(
@@ -62,12 +61,6 @@ class OrderRepository(OrderRepositoryInterface):
                 payment.paid_at if payment else None,
             ),
         )
-
-    @staticmethod
-    def _order_status(order_model: OrderModel) -> OrderStatus:
-        if order_model.status is None or order_model.status.value is None:
-            return OrderStatus.RECEIVED
-        return OrderStatus(order_model.status.value)
 
     @staticmethod
     def _format_address(order_model: OrderModel) -> str:

@@ -1,3 +1,5 @@
+"""Aggregate the original Czech `/api/*` contract in one boundary."""
+
 from fastapi import APIRouter
 
 from app.presentation.compatibility.auth import router as auth_router

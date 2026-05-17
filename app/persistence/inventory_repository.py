@@ -5,8 +5,7 @@ from decimal import Decimal
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.business.interfaces import InventoryRepositoryInterface
-from app.business.inventory import StockItem, StockItemDraft
+from app.data.interfaces import InventoryRepositoryInterface, StockItemRecord
 from app.persistence.models import ProductModel, RestockModel, WarehouseModel
 
 
@@ -14,7 +13,7 @@ class InventoryRepository(InventoryRepositoryInterface):
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def list_stock_items(self) -> Sequence[StockItem]:
+    def list_stock_items(self) -> Sequence[StockItemRecord]:
         quantities = self._load_quantities_by_product()
         products = self._session.scalars(
             select(ProductModel)
@@ -26,11 +25,11 @@ class InventoryRepository(InventoryRepositoryInterface):
         ).all()
 
         return [
-            self._to_business(product, quantities.get(product.id, 0))
+            self._to_record(product, quantities.get(product.id, 0))
             for product in products
         ]
 
-    def get_stock_item(self, product_id: int) -> StockItem | None:
+    def get_stock_item(self, product_id: int) -> StockItemRecord | None:
         product = self._session.scalar(
             select(ProductModel)
             .options(
@@ -42,15 +41,22 @@ class InventoryRepository(InventoryRepositoryInterface):
         if product is None:
             return None
 
-        return self._to_business(product, self._load_quantity(product_id))
+        return self._to_record(product, self._load_quantity(product_id))
 
-    def create_stock_item(self, item: StockItemDraft) -> StockItem:
+    def create_stock_item(
+        self,
+        name: str,
+        category_id: int | None,
+        manufacturer_id: int | None,
+        size: str | None,
+        price: Decimal,
+    ) -> StockItemRecord:
         product = ProductModel(
-            name=item.name,
-            category_id=item.category_id,
-            manufacturer_id=item.manufacturer_id,
-            size=item.size,
-            price=item.price,
+            name=name,
+            category_id=category_id,
+            manufacturer_id=manufacturer_id,
+            size=size,
+            price=price,
         )
         self._session.add(product)
         self._session.commit()
@@ -65,7 +71,7 @@ class InventoryRepository(InventoryRepositoryInterface):
         self,
         product_id: int,
         quantity: int,
-    ) -> StockItem | None:
+    ) -> StockItemRecord | None:
         product = self._session.get(ProductModel, product_id)
         if product is None:
             return None
@@ -113,8 +119,8 @@ class InventoryRepository(InventoryRepositoryInterface):
         return warehouse_id
 
     @staticmethod
-    def _to_business(product: ProductModel, quantity: int) -> StockItem:
-        return StockItem(
+    def _to_record(product: ProductModel, quantity: int) -> StockItemRecord:
+        return StockItemRecord(
             id=product.id,
             name=product.name or "",
             category=product.category.name if product.category else None,

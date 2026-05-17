@@ -20,8 +20,10 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
+    """Compose the application from its separate HTTP surfaces."""
     app = FastAPI(title=settings.app_name, lifespan=lifespan)
     app.mount("/static", static_files, name="static")
+    # Keep the native API, compatibility API, and HTML frontend explicit.
     app.include_router(health_router)
     app.include_router(orders_router)
     app.include_router(stock_router)

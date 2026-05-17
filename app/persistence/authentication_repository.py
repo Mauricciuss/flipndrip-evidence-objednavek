@@ -3,7 +3,7 @@ from hmac import compare_digest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.business.interfaces import AuthenticationRepositoryInterface
+from app.data.interfaces import AuthenticationRepositoryInterface
 from app.persistence.models import UserModel
 
 

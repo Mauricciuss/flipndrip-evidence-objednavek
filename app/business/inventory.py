@@ -11,12 +11,3 @@ class StockItem:
     size: str | None
     price: Decimal
     stocked_quantity: int
-
-
-@dataclass(frozen=True)
-class StockItemDraft:
-    name: str
-    category_id: int | None
-    manufacturer_id: int | None
-    size: str | None
-    price: Decimal

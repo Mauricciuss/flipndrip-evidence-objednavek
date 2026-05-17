@@ -23,7 +23,8 @@ INSERT INTO "Uzivatel" VALUES
 (3, 'poslicek_petr', 'pass789', 2),
 (4, 'poslicek_lucie', 'pass101', 2),
 (5, 'poslicek_marek', 'pass202', 2),
-(6, 'poslicek_alena', 'pass303', 2);
+(6, 'poslicek_alena', 'pass303', 2),
+(7, 'test', 'test', 1);
 
 INSERT INTO "Poslicek" VALUES 
 (1, 'Jan', 'Novák', 1, 1, 2),

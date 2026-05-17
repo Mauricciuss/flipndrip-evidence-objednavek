@@ -1,10 +1,8 @@
 from decimal import Decimal
 
-from app.business.interfaces import (
-    InventoryRepositoryInterface,
-    InventoryServiceInterface,
-)
-from app.business.inventory import StockItem, StockItemDraft
+from app.business.interfaces import InventoryServiceInterface
+from app.business.inventory import StockItem
+from app.data.interfaces import InventoryRepositoryInterface, StockItemRecord
 
 
 class InventoryService(InventoryServiceInterface):
@@ -12,10 +10,13 @@ class InventoryService(InventoryServiceInterface):
         self._repository = repository
 
     def list_stock_items(self) -> list[StockItem]:
-        return list(self._repository.list_stock_items())
+        return [self._to_business(item) for item in self._repository.list_stock_items()]
 
     def get_stock_item(self, product_id: int) -> StockItem | None:
-        return self._repository.get_stock_item(product_id)
+        item = self._repository.get_stock_item(product_id)
+        if item is None:
+            return None
+        return self._to_business(item)
 
     def create_stock_item(
         self,
@@ -31,16 +32,14 @@ class InventoryService(InventoryServiceInterface):
             raise ValueError("Price and quantity must be non-negative")
 
         created_item = self._repository.create_stock_item(
-            StockItemDraft(
-                name=name.strip(),
-                category_id=None,
-                manufacturer_id=None,
-                size=(size.strip() or None) if size else None,
-                price=price,
-            ),
+            name=name.strip(),
+            category_id=None,
+            manufacturer_id=None,
+            size=(size.strip() or None) if size else None,
+            price=price,
         )
         if quantity == 0:
-            return created_item
+            return self._to_business(created_item)
 
         stocked_item = self._repository.restock_stock_item(
             created_item.id,
@@ -48,7 +47,7 @@ class InventoryService(InventoryServiceInterface):
         )
         if stocked_item is None:
             raise RuntimeError("Created stock item could not be restocked")
-        return stocked_item
+        return self._to_business(stocked_item)
 
     def restock_stock_item(
         self,
@@ -58,4 +57,20 @@ class InventoryService(InventoryServiceInterface):
         """Add quantity to existing stock."""
         if product_id <= 0 or quantity <= 0:
             raise ValueError("Product id and quantity must be positive")
-        return self._repository.restock_stock_item(product_id, quantity)
+        item = self._repository.restock_stock_item(product_id, quantity)
+        if item is None:
+            return None
+        return self._to_business(item)
+
+    @staticmethod
+    def _to_business(item: StockItemRecord) -> StockItem:
+        """Convert persisted stock data into a domain model."""
+        return StockItem(
+            id=item.id,
+            name=item.name,
+            category=item.category,
+            manufacturer=item.manufacturer,
+            size=item.size,
+            price=item.price,
+            stocked_quantity=item.stocked_quantity,
+        )

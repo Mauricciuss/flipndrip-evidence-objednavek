@@ -1,3 +1,5 @@
+"""Localized models shared by HTML templates and the compatibility API."""
+
 from pydantic import BaseModel
 
 from app.business.inventory import StockItem

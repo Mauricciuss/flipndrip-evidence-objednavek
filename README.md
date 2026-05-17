@@ -96,12 +96,14 @@ zustavaji pouze databazove skripty ve slozce `database/`.
 Projekt je rozdeleny na tri jasne vrstvy:
 
 - `app/presentation` - HTTP vrstva ve FastAPI. Resi endpointy a response schemata.
-- `app/business` - logicka vrstva. Obsahuje business objekty, service tridy a rozhrani mezi vrstvami.
-- `app/persistence` - datova vrstva. Obsahuje SQLAlchemy modely, session a repository implementace.
+- `app/business` - logicka vrstva. Obsahuje business objekty, service tridy a service rozhrani.
+- `app/data` a `app/persistence` - datova vrstva. `app/data` obsahuje kontrakty, `app/persistence`
+  jejich SQLAlchemy implementace.
 
 Hranice vrstev jsou oddelene rozhranimi v `app/business/interfaces.py`:
 
 - `AuthenticationServiceInterface`, `OrderServiceInterface` a `InventoryServiceInterface`
   pouziva presentation vrstva.
 - `AuthenticationRepositoryInterface`, `OrderRepositoryInterface` a
-  `InventoryRepositoryInterface` implementuje persistence vrstva a pouziva business vrstva.
+  `InventoryRepositoryInterface` z `app/data/interfaces.py` implementuje persistence vrstva
+  a pouziva business vrstva.

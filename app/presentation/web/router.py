@@ -1,3 +1,5 @@
+"""Aggregate the server-rendered HTML routes in one boundary."""
+
 from fastapi import APIRouter
 
 from app.presentation.web.auth import router as auth_router
