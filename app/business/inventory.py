@@ -14,9 +14,12 @@ class StockItem:
 
 
 @dataclass(frozen=True)
-class StockItemDraft:
+class Warehouse:
+    id: int
     name: str
-    category_id: int | None
-    manufacturer_id: int | None
-    size: str | None
-    price: Decimal
+
+
+@dataclass(frozen=True)
+class WarehouseStockItem:
+    warehouse: Warehouse
+    item: StockItem

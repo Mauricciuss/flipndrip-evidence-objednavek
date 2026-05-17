@@ -36,13 +36,25 @@ class OrderStatusModel(Base):
     value: Mapped[str | None] = mapped_column("stav", String)
 
 
+class CurrencyModel(Base):
+    __tablename__ = "Mena"
+
+    id: Mapped[int] = mapped_column("id_Mena", primary_key=True)
+    code: Mapped[str | None] = mapped_column("mena", String)
+
+
 class PaymentModel(Base):
     __tablename__ = "Platba"
 
     id: Mapped[int] = mapped_column("id_Platba", primary_key=True)
     amount: Mapped[Decimal | None] = mapped_column("castka", Numeric(10, 2))
-    currency_id: Mapped[int | None] = mapped_column("mena", Integer)
+    currency_id: Mapped[int | None] = mapped_column(
+        "mena",
+        ForeignKey("Mena.id_Mena"),
+    )
     paid_at: Mapped[str | None] = mapped_column("datum", String)
+
+    currency: Mapped[CurrencyModel | None] = relationship()
 
 
 class OrderModel(Base):
@@ -140,6 +152,15 @@ class WarehouseModel(Base):
     name: Mapped[str | None] = mapped_column("nazev", String)
     address_id: Mapped[int | None] = mapped_column("adresa", Integer)
     manager_id: Mapped[int | None] = mapped_column("spravce", Integer)
+
+
+class UserModel(Base):
+    __tablename__ = "Uzivatel"
+
+    id: Mapped[int] = mapped_column("id_Uzivatel", primary_key=True)
+    username: Mapped[str | None] = mapped_column(String, unique=True)
+    password: Mapped[str | None] = mapped_column(String)
+    role_id: Mapped[int | None] = mapped_column("role", Integer)
 
 
 class RestockModel(Base):

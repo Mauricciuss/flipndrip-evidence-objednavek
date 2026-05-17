@@ -18,13 +18,6 @@ class Order:
     total_price: Decimal
     delivery_address: str
     created_at: datetime
-
-
-@dataclass(frozen=True)
-class OrderDraft:
-    customer_id: int
-    status_id: int
-    total_price: Decimal
-    delivery_address_id: int
-    payment_id: int | None
-    created_at: datetime
+    payment_amount: Decimal | None
+    payment_currency: str | None
+    paid_at: datetime | None

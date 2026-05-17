@@ -195,6 +195,13 @@ button, .btn {
     white-space: nowrap;
 }
 
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
 .btn-yellow { 
     background-color: var(--accent-yellow); 
     color: black; 
