@@ -14,23 +14,23 @@ from app.persistence.inventory_repository import InventoryRepository
 from app.persistence.order_repository import OrderRepository
 
 
-def get_order_repository(session: Session = Depends(get_session)) -> OrderRepositoryInterface:
+def _get_order_repository(session: Session = Depends(get_session)) -> OrderRepositoryInterface:
     return OrderRepository(session)
 
 
 def get_order_service(
-    repository: OrderRepositoryInterface = Depends(get_order_repository),
+    repository: OrderRepositoryInterface = Depends(_get_order_repository),
 ) -> OrderServiceInterface:
     return OrderService(repository)
 
 
-def get_inventory_repository(
+def _get_inventory_repository(
     session: Session = Depends(get_session),
 ) -> InventoryRepositoryInterface:
     return InventoryRepository(session)
 
 
 def get_inventory_service(
-    repository: InventoryRepositoryInterface = Depends(get_inventory_repository),
+    repository: InventoryRepositoryInterface = Depends(_get_inventory_repository),
 ) -> InventoryServiceInterface:
     return InventoryService(repository)
