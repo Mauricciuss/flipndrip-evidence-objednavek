@@ -91,6 +91,18 @@ Docker Compose pouziva SQLite databazi ulozenou v Docker volume `flipndrip-data`
 Lokalne je runtime databaze v adresari `data/`, ktery neni verzovany v gitu. V gitu
 zustavaji pouze databazove skripty ve slozce `database/`.
 
+## Dokumentace
+
+Staticka HTML dokumentace se generuje pres `pdocs` ze zdrojoveho kodu v `app/`.
+CI pipeline automaticky vytvori artefakt `docs/` ktery obsahuje kompletni dokumentaci
+rozhrani, trid a metod pouzitych v pripadech uziti
+
+
+```bash
+pip install -r requirements.txt
+python -m pdocs --html --force --output-dir docs app
+```
+
 ## Vrstvy
 
 Projekt je rozdeleny na tri jasne vrstvy:
