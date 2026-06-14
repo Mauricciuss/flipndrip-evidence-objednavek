@@ -100,7 +100,7 @@ rozhrani, trid a metod pouzitych v pripadech uziti
 
 ```bash
 pip install -r requirements.txt
-python -m pdocs --html --force --output-dir docs app
+python -m pdoc -o docs app
 ```
 
 ## Vrstvy
