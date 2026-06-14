@@ -3,4 +3,4 @@ uvicorn[standard]
 jinja2
 sqlalchemy
 pydantic-settings
-pdocs>=1.0.0
+pdoc>=1.0.0
