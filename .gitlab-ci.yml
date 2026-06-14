@@ -1,5 +1,6 @@
 stages:
   - build
+  - docs
 
 build-docker:
   stage: build
@@ -14,3 +15,15 @@ build-docker:
       --context "${CI_PROJECT_DIR}"
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}"
+
+generate-docs:
+  stage: docs
+  image:
+    name: python:3.12-slim
+  script:
+    - pip install --no-cache-dir -r requirements.txt
+    - python -m pdocs --html --force --output-dir docs app
+  artifacts:
+    paths:
+      - docs
+    expire_in: 1 week
